@@ -13,6 +13,7 @@ tools/release     the release tool: bump detection, affected projects (TypeScrip
 A new `apps/*` or `packages/*` directory with a `package.json` is picked up automatically.
 
 ```bash
+npm install --global corepack
 corepack enable
 ```
 

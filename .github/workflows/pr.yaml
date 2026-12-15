@@ -31,10 +31,10 @@ jobs:
         with:
           fetch-depth: 0 # the release tool reads tags and history
 
-      - name: Set up Node 24
-        uses: actions/setup-node@v6
+      - name: Set up Node 26
+        uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           package-manager-cache: false
 
       - name: Check that the PR title is a Conventional Commit
@@ -42,7 +42,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          corepack enable
+          npm install --global corepack@0.37.0 && corepack enable
           pnpm install --frozen-lockfile
 
       - name: Lint
