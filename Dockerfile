@@ -1,7 +1,8 @@
 # Builds one app: docker build --build-arg APP=hello --build-arg VERSION=1.2.3 .
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /src
-RUN corepack enable
+# Node no longer ships corepack, which installs the pnpm version in package.json.
+RUN npm install --global corepack@0.37.0 && corepack enable
 COPY . .
 ARG APP
 RUN --mount=type=cache,target=/pnpm/store \
@@ -9,7 +10,7 @@ RUN --mount=type=cache,target=/pnpm/store \
     pnpm install --frozen-lockfile && \
     pnpm --filter "./apps/${APP}" run build
 
-FROM node:24-alpine
+FROM node:26-alpine
 ARG APP
 ARG VERSION
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=8080 APP_VERSION=${VERSION}
