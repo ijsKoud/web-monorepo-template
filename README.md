@@ -43,7 +43,7 @@ An app that is not a Next.js app puts its own `Dockerfile` in its folder; the re
 
 ## How releases work
 
-1. **Pull request**: the title must be a [Conventional Commit](https://www.conventionalcommits.org) because PRs are squash-merged and the title becomes the commit on `main`. CI lints everything, typechecks, tests and builds the affected projects, and comments which versions the PR would release.
+1. **Pull request**: the title must be a [Conventional Commit](https://www.conventionalcommits.org) because PRs are squash-merged and the title becomes the commit on `main`. CI lints everything, typechecks, tests and builds the affected projects, and comments which versions the PR would release and the test coverage of each project it built. A project's `test` script must write `coverage/lcov.info` to be counted (see `tools/release/package.json`). To fail a PR below a coverage minimum, set `min_line` and `min_branch` in `.github/pr-checks.yaml` (0, the default, only reports).
 2. **Merge to main**: every affected app gets a new version, an image `ghcr.io/<owner>/<repo>-<app>:<version>`, a git tag `<app>/v<version>` and a GitHub Release. Nothing is deployed yet.
 3. **Deploy**: a `Deploy` run is started per release and waits for approval on the `production` environment. After approval it sets the image in `homelab-gitops/apps/<repo>/<app>/`, syncs ArgoCD and waits until the application is healthy. It is skipped if gitops already holds a newer version.
 4. **Rollback**: run the `Deploy` workflow by hand with an existing `service`, `version` and `rollback` ticked.
@@ -82,7 +82,7 @@ An app's first release is `0.1.0`. Versions come from git tags only; the running
 
 ## Template sync
 
-`template-sync.yaml` runs weekly in derived repos and opens a PR with changes to the shared pipeline, `packages/auth` and `packages/ui`. Files in `.templatesyncignore` (apps, your own packages, README, root `package.json`, the lockfile) are never touched. When a sync changes the dependencies of `packages/auth`, run `pnpm install` on that PR to update the lockfile. Edit the pipeline in the template, not in the derived repos.
+`template-sync.yaml` runs weekly in derived repos and opens a PR with changes to the shared pipeline, `packages/auth` and `packages/ui`. Files in `.templatesyncignore` (apps, your own packages, README, root `package.json`, the lockfile, `.github/pr-checks.yaml`) are never touched. When a sync changes the dependencies of `packages/auth`, run `pnpm install` on that PR to update the lockfile. Edit the pipeline in the template, not in the derived repos.
 
 ## License
 
